@@ -4,6 +4,8 @@ import static org.junit.Assert.assertEquals;
 
 import java.net.ConnectException;
 import java.net.SocketTimeoutException;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import org.junit.Test;
 
 public class ProbeResultTest {
@@ -18,5 +20,37 @@ public class ProbeResultTest {
     @Test public void formatsClassAndMessage() {
         assertEquals("ERROR\nIllegalStateException: broken", ProbeResult.format(
                 ProbeResult.Status.ERROR, new IllegalStateException("broken")));
+    }
+
+    @Test public void classifiesAdbResponseCommands() {
+        assertEquals(AdbHandshakeResult.Status.CNXN,
+                AdbHandshakeResult.classifyResponse(header(0x4e584e43)));
+        assertEquals(AdbHandshakeResult.Status.AUTH,
+                AdbHandshakeResult.classifyResponse(header(0x48545541)));
+        assertEquals(AdbHandshakeResult.Status.FAIL,
+                AdbHandshakeResult.classifyResponse(header(0x4c494146)));
+    }
+
+    @Test public void classifiesIncompleteResponseAsEof() {
+        assertEquals(AdbHandshakeResult.Status.EOF,
+                AdbHandshakeResult.classifyResponse(new byte[0]));
+        assertEquals(AdbHandshakeResult.Status.EOF,
+                AdbHandshakeResult.classifyResponse(new byte[23]));
+    }
+
+    @Test public void classifiesUnknownCommandAsError() {
+        assertEquals(AdbHandshakeResult.Status.ERROR,
+                AdbHandshakeResult.classifyResponse(header(0x12345678)));
+    }
+
+    @Test public void classifiesSocketTimeout() {
+        assertEquals(AdbHandshakeResult.Status.TIMEOUT,
+                AdbHandshakeResult.classifyException(new SocketTimeoutException("timed out")));
+    }
+
+    private static byte[] header(int command) {
+        byte[] header = new byte[24];
+        ByteBuffer.wrap(header).order(ByteOrder.LITTLE_ENDIAN).putInt(command);
+        return header;
     }
 }
