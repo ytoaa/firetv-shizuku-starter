@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Fire TV Shizuku Starter</string>
+    <string name="diagnostic_title">Fire TV local ADB diagnostic</string>
+    <string name="diagnostic_body">Diagnostic MVP only. This app does not start Shizuku or authenticate ADB.</string>
+    <string name="probe_target">Probe target: 127.0.0.1:5555</string>
+    <string name="probe_button">Run TCP connectivity probe</string>
+    <string name="probing">PROBING…</string>
+</resources>
