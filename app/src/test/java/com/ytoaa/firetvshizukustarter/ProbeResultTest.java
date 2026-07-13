@@ -48,6 +48,12 @@ public class ProbeResultTest {
                 AdbHandshakeResult.classifyException(new SocketTimeoutException("timed out")));
     }
 
+    @Test public void connectionPacketUsesAndroid9AdbProtocolVersion() {
+        byte[] packet = MainActivity.buildConnectionPacket();
+        assertEquals(0x01000001,
+                ByteBuffer.wrap(packet, 4, 4).order(ByteOrder.LITTLE_ENDIAN).getInt());
+    }
+
     private static byte[] header(int command) {
         byte[] header = new byte[24];
         ByteBuffer.wrap(header).order(ByteOrder.LITTLE_ENDIAN).putInt(command);

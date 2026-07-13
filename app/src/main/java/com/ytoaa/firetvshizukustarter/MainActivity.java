@@ -19,6 +19,7 @@ public class MainActivity extends Activity {
     private static final String LOOPBACK = "127.0.0.1";
     private static final int PORT = 5555;
     private static final int TIMEOUT_MS = 1500;
+    private static final int ADB_PROTOCOL_VERSION = 0x01000001;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private TextView result;
 
@@ -64,11 +65,11 @@ public class MainActivity extends Activity {
         });
     }
 
-    private static byte[] buildConnectionPacket() {
+    static byte[] buildConnectionPacket() {
         byte[] payload = "host::features=shell_v2,cmd,stat_v2;".getBytes(StandardCharsets.US_ASCII);
         byte[] packet = new byte[24 + payload.length];
         putInt(packet, 0, 0x4e584e43); // CNXN
-        putInt(packet, 4, 0x01000000); // protocol version 1
+        putInt(packet, 4, ADB_PROTOCOL_VERSION); // Android 9 A_VERSION
         putInt(packet, 8, 4096); // max payload accepted by this diagnostic
         putInt(packet, 12, payload.length);
         putInt(packet, 16, checksum(payload));
