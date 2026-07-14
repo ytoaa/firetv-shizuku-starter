@@ -19,6 +19,9 @@ public class MainActivity extends Activity {
     private static final String LOOPBACK = "127.0.0.1";
     // Diagnostic-only address verified for the current AFTKA test device.
     private static final String TAILSCALE_DEVICE = "100.64.1.95";
+    // Diagnostic-only Mac relay address/port. The relay forwards bytes unchanged to the device.
+    static final String MAC_RELAY = "100.64.2.6";
+    static final int MAC_RELAY_PORT = 37655;
     private static final int PORT = 5555;
     private static final int TIMEOUT_MS = 1500;
     private static final int ADB_PROTOCOL_VERSION = 0x01000001;
@@ -83,17 +86,23 @@ public class MainActivity extends Activity {
         setButtonsEnabled(false);
         executor.execute(() -> {
             EndpointDiagnosticResult loopback = probeEndpoint(
-                    "LOOPBACK 127.0.0.1:5555", LOOPBACK);
+                    "LOOPBACK 127.0.0.1:5555", LOOPBACK, PORT);
             EndpointDiagnosticResult tailscale = probeEndpoint(
-                    "TAILSCALE DEVICE 100.64.1.95:5555", TAILSCALE_DEVICE);
-            showComparisonResult(loopback, tailscale);
+                    "TAILSCALE DEVICE 100.64.1.95:5555", TAILSCALE_DEVICE, PORT);
+            EndpointDiagnosticResult relay = probeEndpoint(
+                    relayLabel(), MAC_RELAY, MAC_RELAY_PORT);
+            showComparisonResult(loopback, tailscale, relay);
         });
     }
 
-    private EndpointDiagnosticResult probeEndpoint(String label, String host) {
+    static String relayLabel() {
+        return "MAC RELAY 100.64.2.6:37655";
+    }
+
+    private EndpointDiagnosticResult probeEndpoint(String label, String host, int port) {
         boolean connected = false;
         try (Socket socket = new Socket()) {
-            socket.connect(new InetSocketAddress(host, PORT), TIMEOUT_MS);
+            socket.connect(new InetSocketAddress(host, port), TIMEOUT_MS);
             connected = true;
             socket.setSoTimeout(TIMEOUT_MS);
             OutputStream output = socket.getOutputStream();
@@ -163,9 +172,10 @@ public class MainActivity extends Activity {
     }
 
     private void showComparisonResult(EndpointDiagnosticResult loopback,
-            EndpointDiagnosticResult tailscale) {
+            EndpointDiagnosticResult tailscale, EndpointDiagnosticResult relay) {
         runOnUiThread(() -> {
-            result.setText(loopback.format() + "\n\n" + tailscale.format());
+            result.setText(loopback.format() + "\n\n" + tailscale.format()
+                    + "\n\n" + relay.format());
             setButtonsEnabled(true);
         });
     }
