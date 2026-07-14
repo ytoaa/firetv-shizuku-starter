@@ -17,6 +17,8 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
     private static final String LOOPBACK = "127.0.0.1";
+    // Diagnostic-only address verified for the current AFTKA test device.
+    private static final String TAILSCALE_DEVICE = "100.64.1.95";
     private static final int PORT = 5555;
     private static final int TIMEOUT_MS = 1500;
     private static final int ADB_PROTOCOL_VERSION = 0x01000001;
@@ -31,6 +33,8 @@ public class MainActivity extends Activity {
         probe.setOnClickListener(this::runProbe);
         Button handshake = findViewById(R.id.handshake_button);
         handshake.setOnClickListener(this::runHandshake);
+        Button compare = findViewById(R.id.compare_button);
+        compare.setOnClickListener(this::runEndpointComparison);
         probe.requestFocus();
     }
 
@@ -63,6 +67,39 @@ public class MainActivity extends Activity {
                 showHandshakeResult(AdbHandshakeResult.classifyException(exception), exception);
             }
         });
+    }
+
+    private void runEndpointComparison(View ignored) {
+        result.setText(R.string.comparing_endpoints);
+        setButtonsEnabled(false);
+        executor.execute(() -> {
+            EndpointDiagnosticResult loopback = probeEndpoint(
+                    "LOOPBACK 127.0.0.1:5555", LOOPBACK);
+            EndpointDiagnosticResult tailscale = probeEndpoint(
+                    "TAILSCALE DEVICE 100.64.1.95:5555", TAILSCALE_DEVICE);
+            showComparisonResult(loopback, tailscale);
+        });
+    }
+
+    private EndpointDiagnosticResult probeEndpoint(String label, String host) {
+        boolean connected = false;
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress(host, PORT), TIMEOUT_MS);
+            connected = true;
+            socket.setSoTimeout(TIMEOUT_MS);
+            OutputStream output = socket.getOutputStream();
+            output.write(buildConnectionPacket());
+            output.flush();
+            AdbHandshakeResult.Status status = AdbHandshakeResult.classifyResponse(
+                    readHeader(socket.getInputStream()));
+            return new EndpointDiagnosticResult(label, ProbeResult.Status.CONNECTED, status, null);
+        } catch (Exception exception) {
+            ProbeResult.Status tcp = connected ? ProbeResult.Status.CONNECTED
+                    : ProbeResult.classify(exception);
+            AdbHandshakeResult.Status adb = connected
+                    ? AdbHandshakeResult.classifyException(exception) : null;
+            return new EndpointDiagnosticResult(label, tcp, adb, exception);
+        }
     }
 
     static byte[] buildConnectionPacket() {
@@ -112,9 +149,18 @@ public class MainActivity extends Activity {
         });
     }
 
+    private void showComparisonResult(EndpointDiagnosticResult loopback,
+            EndpointDiagnosticResult tailscale) {
+        runOnUiThread(() -> {
+            result.setText(loopback.format() + "\n\n" + tailscale.format());
+            setButtonsEnabled(true);
+        });
+    }
+
     private void setButtonsEnabled(boolean enabled) {
         findViewById(R.id.probe_button).setEnabled(enabled);
         findViewById(R.id.handshake_button).setEnabled(enabled);
+        findViewById(R.id.compare_button).setEnabled(enabled);
     }
 
     @Override protected void onDestroy() {

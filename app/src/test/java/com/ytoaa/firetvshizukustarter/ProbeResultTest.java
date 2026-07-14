@@ -54,6 +54,19 @@ public class ProbeResultTest {
                 ByteBuffer.wrap(packet, 4, 4).order(ByteOrder.LITTLE_ENDIAN).getInt());
     }
 
+    @Test public void formatsEndpointWithTcpAndAdbOutcome() {
+        assertEquals("LOOPBACK 127.0.0.1:5555\nTCP: CONNECTED\nADB: EOF",
+                new EndpointDiagnosticResult("LOOPBACK 127.0.0.1:5555",
+                        ProbeResult.Status.CONNECTED, AdbHandshakeResult.Status.EOF, null).format());
+    }
+
+    @Test public void formatsEndpointConnectFailureWithoutAdbOutcome() {
+        assertEquals("TAILSCALE DEVICE 100.64.1.95:5555\nTCP: REFUSED\nConnectException: refused",
+                new EndpointDiagnosticResult("TAILSCALE DEVICE 100.64.1.95:5555",
+                        ProbeResult.Status.REFUSED, null,
+                        new java.net.ConnectException("refused")).format());
+    }
+
     @Test public void connectionPacketDisablesLegacyChecksumForAndroid9Protocol() {
         byte[] packet = MainActivity.buildConnectionPacket();
         assertEquals(0,

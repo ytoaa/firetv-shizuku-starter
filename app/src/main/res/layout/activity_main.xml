@@ -18,6 +18,9 @@
         <Button android:id="@+id/handshake_button" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:text="@string/handshake_button" android:textSize="18sp" android:focusable="true" android:padding="16dp"
             android:layout_marginTop="12dp" />
+        <Button android:id="@+id/compare_button" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/compare_button" android:textSize="18sp" android:focusable="true" android:padding="16dp"
+            android:layout_marginTop="12dp" />
         <TextView android:id="@+id/probe_result" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="—" android:textColor="#FFFFFF" android:textSize="22sp" android:gravity="center"
             android:fontFamily="monospace" android:layout_marginTop="28dp" />
