@@ -4,5 +4,9 @@
     <string name="diagnostic_body">Diagnostic MVP only. This app does not start Shizuku or authenticate ADB.</string>
     <string name="probe_target">Probe target: 127.0.0.1:5555</string>
     <string name="probe_button">Run TCP connectivity probe</string>
+    <string name="handshake_button">Probe ADB handshake</string>
+    <string name="compare_button">Compare loopback, device, and Mac relay</string>
     <string name="probing">PROBING…</string>
+    <string name="handshaking">SENDING CNXN; waiting for first ADB response…</string>
+    <string name="comparing_endpoints">COMPARING LOOPBACK, DEVICE, AND MAC RELAY…</string>
 </resources>
