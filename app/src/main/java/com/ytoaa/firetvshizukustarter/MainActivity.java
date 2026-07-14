@@ -19,8 +19,9 @@ public class MainActivity extends Activity {
     private static final String LOOPBACK = "127.0.0.1";
     // Diagnostic-only address verified for the current AFTKA test device.
     private static final String TAILSCALE_DEVICE = "100.64.1.95";
-    // Diagnostic-only Mac relay address/port. The relay forwards bytes unchanged to the device.
-    static final String MAC_RELAY = "100.64.2.6";
+    // Diagnostic-only Mac LAN relay address/port. The relay forwards bytes unchanged to the device.
+    // Fire TV can reach this address directly; inbound traffic to the Mac Tailscale IP times out.
+    static final String MAC_RELAY = "192.168.0.111";
     static final int MAC_RELAY_PORT = 37655;
     private static final int PORT = 5555;
     private static final int TIMEOUT_MS = 1500;
@@ -96,7 +97,7 @@ public class MainActivity extends Activity {
     }
 
     static String relayLabel() {
-        return "MAC RELAY 100.64.2.6:37655";
+        return "MAC RELAY 192.168.0.111:37655";
     }
 
     private EndpointDiagnosticResult probeEndpoint(String label, String host, int port) {

@@ -98,9 +98,9 @@ public class ProbeResultTest {
     }
 
     @Test public void configuresMacRelayEndpointForVisibleComparison() {
-        assertEquals("100.64.2.6", MainActivity.MAC_RELAY);
+        assertEquals("192.168.0.111", MainActivity.MAC_RELAY);
         assertEquals(37655, MainActivity.MAC_RELAY_PORT);
-        assertEquals("MAC RELAY 100.64.2.6:37655", MainActivity.relayLabel());
+        assertEquals("MAC RELAY 192.168.0.111:37655", MainActivity.relayLabel());
     }
 
     private static byte[] header(int command) {

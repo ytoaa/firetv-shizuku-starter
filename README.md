@@ -10,7 +10,7 @@ This app provides repeatable diagnostics:
 
 1. **Run TCP connectivity probe** reports `CONNECTED`, `REFUSED`, `TIMEOUT`, or `ERROR` for `127.0.0.1:5555`.
 2. **Probe ADB handshake** opens a fresh socket, sends one protocol-level ADB `CNXN` packet, and classifies only the first response as `CNXN (authenticated)`, `AUTH (authorization needed)`, `FAIL`, `EOF`, `TIMEOUT`, or `ERROR`.
-3. **Compare loopback, device, and Mac relay** sends that same `CNXN` probe to `127.0.0.1:5555`, the visibly labeled diagnostic-only test address `100.64.1.95:5555`, and a Mac relay at `100.64.2.6:37655`. The relay must be started separately and forward bytes byte-for-byte to `100.64.1.95:5555`; the app reports TCP status and the first ADB outcome for each.
+3. **Compare loopback, device, and Mac relay** sends that same `CNXN` probe to `127.0.0.1:5555`, the visibly labeled diagnostic-only test address `100.64.1.95:5555`, and a Mac LAN relay at `192.168.0.111:37655`. The LAN address is used because Fire TV-to-Mac traffic on the Mac Tailscale address times out, while direct LAN connectivity is verified. The relay must be started separately and forward bytes byte-for-byte to `100.64.1.95:5555`; the app reports TCP status and the first ADB outcome for each.
 
 `CONNECTED` proves only transport: the TCP listener accepted a socket. It does **not** prove that the peer speaks ADB, that ADB authorization succeeded, or that Shizuku can start. The handshake result is the stronger protocol diagnostic, but it is still not a Shizuku launcher.
 
