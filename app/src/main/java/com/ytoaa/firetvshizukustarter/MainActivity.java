@@ -72,17 +72,13 @@ public class MainActivity extends Activity {
         putInt(packet, 4, ADB_PROTOCOL_VERSION); // Android 9 A_VERSION
         putInt(packet, 8, 4096); // max payload accepted by this diagnostic
         putInt(packet, 12, payload.length);
-        putInt(packet, 16, checksum(payload));
+        // Android 9's A_VERSION_SKIP_CHECKSUM disables the legacy payload checksum.
+        putInt(packet, 16, 0);
         putInt(packet, 20, 0x4e584e43 ^ 0xffffffff); // ADB command magic
         System.arraycopy(payload, 0, packet, 24, payload.length);
         return packet;
     }
 
-    private static int checksum(byte[] payload) {
-        int sum = 0;
-        for (byte value : payload) sum += value & 0xff;
-        return sum;
-    }
 
     private static void putInt(byte[] target, int offset, int value) {
         target[offset] = (byte) value;

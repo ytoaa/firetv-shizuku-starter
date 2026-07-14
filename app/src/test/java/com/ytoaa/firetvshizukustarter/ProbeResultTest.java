@@ -54,6 +54,12 @@ public class ProbeResultTest {
                 ByteBuffer.wrap(packet, 4, 4).order(ByteOrder.LITTLE_ENDIAN).getInt());
     }
 
+    @Test public void connectionPacketDisablesLegacyChecksumForAndroid9Protocol() {
+        byte[] packet = MainActivity.buildConnectionPacket();
+        assertEquals(0,
+                ByteBuffer.wrap(packet, 16, 4).order(ByteOrder.LITTLE_ENDIAN).getInt());
+    }
+
     private static byte[] header(int command) {
         byte[] header = new byte[24];
         ByteBuffer.wrap(header).order(ByteOrder.LITTLE_ENDIAN).putInt(command);
