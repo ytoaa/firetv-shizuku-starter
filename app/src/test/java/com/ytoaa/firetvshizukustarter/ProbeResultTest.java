@@ -54,6 +54,30 @@ public class ProbeResultTest {
                 ByteBuffer.wrap(packet, 4, 4).order(ByteOrder.LITTLE_ENDIAN).getInt());
     }
 
+    @Test public void connectionPacketUsesStandardHostMaximumPayload() {
+        byte[] packet = MainActivity.buildConnectionPacket();
+        assertEquals(0x00100000,
+                ByteBuffer.wrap(packet, 8, 4).order(ByteOrder.LITTLE_ENDIAN).getInt());
+    }
+
+    @Test public void connectionPayloadMatchesFullSourceDerivedHostBanner() {
+        String payload = new String(MainActivity.buildConnectionPayload(),
+                java.nio.charset.StandardCharsets.US_ASCII);
+        assertEquals("host::features=shell_v2,cmd,stat_v2,ls_v2,fixed_push_mkdir,apex,abb,"
+                        + "fixed_push_symlink_timestamp,abb_exec,remount_shell,track_app,"
+                        + "sendrecv_v2,sendrecv_v2_brotli,sendrecv_v2_lz4,sendrecv_v2_zstd,"
+                        + "sendrecv_v2_dry_run_send,openscreen_mdns,devicetracker_proto_format,"
+                        + "devraw,app_info,server_status,push_sync;", payload);
+        assertEquals(302, MainActivity.buildConnectionPayload().length);
+    }
+
+    @Test public void connectionPacketLengthAndBannerLengthAreExact() {
+        byte[] packet = MainActivity.buildConnectionPacket();
+        assertEquals(24 + 302, packet.length);
+        assertEquals(302,
+                ByteBuffer.wrap(packet, 12, 4).order(ByteOrder.LITTLE_ENDIAN).getInt());
+    }
+
     @Test public void formatsEndpointWithTcpAndAdbOutcome() {
         assertEquals("LOOPBACK 127.0.0.1:5555\nTCP: CONNECTED\nADB: EOF",
                 new EndpointDiagnosticResult("LOOPBACK 127.0.0.1:5555",

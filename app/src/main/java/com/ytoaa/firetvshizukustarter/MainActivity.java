@@ -22,6 +22,15 @@ public class MainActivity extends Activity {
     private static final int PORT = 5555;
     private static final int TIMEOUT_MS = 1500;
     private static final int ADB_PROTOCOL_VERSION = 0x01000001;
+    private static final int ADB_MAX_PAYLOAD = 1024 * 1024;
+    // AOSP host feature banner observed from the working platform-tools host.
+    // push_sync is appended by the host-features path in adb.cpp.
+    private static final String HOST_FEATURE_BANNER =
+            "host::features=shell_v2,cmd,stat_v2,ls_v2,fixed_push_mkdir,apex,abb,"
+                    + "fixed_push_symlink_timestamp,abb_exec,remount_shell,track_app,"
+                    + "sendrecv_v2,sendrecv_v2_brotli,sendrecv_v2_lz4,sendrecv_v2_zstd,"
+                    + "sendrecv_v2_dry_run_send,openscreen_mdns,devicetracker_proto_format,"
+                    + "devraw,app_info,server_status,push_sync;";
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private TextView result;
 
@@ -102,12 +111,16 @@ public class MainActivity extends Activity {
         }
     }
 
+    static byte[] buildConnectionPayload() {
+        return HOST_FEATURE_BANNER.getBytes(StandardCharsets.US_ASCII);
+    }
+
     static byte[] buildConnectionPacket() {
-        byte[] payload = "host::features=shell_v2,cmd,stat_v2;".getBytes(StandardCharsets.US_ASCII);
+        byte[] payload = buildConnectionPayload();
         byte[] packet = new byte[24 + payload.length];
         putInt(packet, 0, 0x4e584e43); // CNXN
         putInt(packet, 4, ADB_PROTOCOL_VERSION); // Android 9 A_VERSION
-        putInt(packet, 8, 4096); // max payload accepted by this diagnostic
+        putInt(packet, 8, ADB_MAX_PAYLOAD); // standard host maximum payload
         putInt(packet, 12, payload.length);
         // Android 9's A_VERSION_SKIP_CHECKSUM disables the legacy payload checksum.
         putInt(packet, 16, 0);

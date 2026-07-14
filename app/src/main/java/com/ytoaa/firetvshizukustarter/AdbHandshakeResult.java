@@ -33,8 +33,8 @@ public final class AdbHandshakeResult {
     public static String format(Status status, Exception exception) {
         String message;
         switch (status) {
-            case CNXN: message = "CNXN (authenticated)"; break;
-            case AUTH: message = "AUTH (authorization needed)"; break;
+            case CNXN: message = "CNXN (first response; not proof of authorization)"; break;
+            case AUTH: message = "AUTH (first response; authorization not completed)"; break;
             case FAIL: message = "FAIL (ADB rejected the handshake)"; break;
             case EOF: message = "EOF (peer closed before a complete response)"; break;
             case TIMEOUT: message = "TIMEOUT (no ADB response)"; break;
